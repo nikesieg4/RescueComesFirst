@@ -1,0 +1,56 @@
+// Spielbare Rollen. "rank" bestimmt, welche Maßnahmen erlaubt sind,
+// "unlockLevel" ab welchem Spielerlevel die Rolle freigeschaltet wird.
+export const ROLES = [
+  {
+    id: 'ersthelfer',
+    rank: 1,
+    name: 'Ersthelfer',
+    short: 'EH',
+    unlockLevel: 1,
+    kits: ['handy', 'verbandkasten', 'ifak'],
+    vehicle: null,
+    summary: 'Laienhelfer mit Erste-Hilfe-Kurs. Du hast nur dein Handy, einen Verbandkasten bzw. ein IFAK und kannst einen öffentlichen AED nutzen.',
+  },
+  {
+    id: 'ssd',
+    rank: 2,
+    name: 'Schulsanitätsdienst',
+    short: 'SSD',
+    unlockLevel: 3,
+    kits: ['handy', 'verbandkasten', 'ifak', 'sanrucksack'],
+    vehicle: null,
+    summary: 'Schulsanitäter mit Sanitätsrucksack: Blutdruck, Pulsoxymeter, Blutzucker und Thermometer. Ihr arbeitet zu zweit.',
+  },
+  {
+    id: 'rh',
+    rank: 3,
+    name: 'Sanitäter / Rettungshelfer',
+    short: 'RH',
+    unlockLevel: 6,
+    kits: ['handy', 'verbandkasten', 'ifak', 'sanrucksack', 'notfallrucksack', 'aed'],
+    vehicle: null,
+    summary: 'Sanitätsdienst oder Rettungshelfer mit vollständigem Notfallrucksack inklusive Sauerstoff, Absaugung, Beutel-Masken-Beatmung und AED.',
+  },
+  {
+    id: 'rs',
+    rank: 4,
+    name: 'Rettungssanitäter',
+    short: 'RS',
+    unlockLevel: 10,
+    kits: ['handy', 'verbandkasten', 'ifak', 'sanrucksack', 'notfallrucksack', 'ekgmonitor', 'atemweg'],
+    vehicle: 'rtw',
+    summary: 'Besatzung eines RTW mit EKG-/Defibrillator-Monitor, 12-Kanal-EKG, Kapnografie und Larynxtubus.',
+  },
+  {
+    id: 'notsan',
+    rank: 5,
+    name: 'Notfallsanitäter',
+    short: 'NotSan',
+    unlockLevel: 15,
+    kits: ['handy', 'verbandkasten', 'ifak', 'sanrucksack', 'notfallrucksack', 'ekgmonitor', 'atemweg', 'zugang', 'medikamente'],
+    vehicle: 'rtw',
+    summary: 'Teamführer auf dem RTW. Zusätzlich i.v./i.o.-Zugang und Medikamente nach den Berliner Vorgaben (SAA/BPR, vereinfacht).',
+  },
+];
+
+export const roleById = (id) => ROLES.find((r) => r.id === id);

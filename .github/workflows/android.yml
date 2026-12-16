@@ -1,0 +1,80 @@
+name: Android-APK bauen
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Abhängigkeiten installieren
+        run: npm ci
+
+      - name: Android-Projekt erzeugen
+        run: |
+          npx cap add android
+          # Eigene Icons und Splash-Screen übernehmen
+          find android/app/src/main/res -name 'splash.png' -delete
+          cp -r resources/android/res/. android/app/src/main/res/
+          npx cap sync android
+
+      - name: Versionsnummer setzen
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"$VERSION\"/" android/app/build.gradle
+          grep -E 'versionCode|versionName' android/app/build.gradle
+
+      - name: APK bauen
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: APK umbenennen
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/RescueComesFirst.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RescueComesFirst-apk
+          path: dist/RescueComesFirst.apk
+
+      # Auf main: immer aktuelle Vorabversion "android-latest"
+      - name: Vorabversion aktualisieren
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: Android (aktueller Stand von main)
+          prerelease: true
+          make_latest: false
+          body: Automatisch gebaute Debug-APK vom letzten Stand des main-Branches (${{ github.sha }}).
+          files: dist/RescueComesFirst.apk
+
+      # Bei Tags wie v1.0.0: richtiges Release
+      - name: Release erstellen
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/RescueComesFirst.apk
+          generate_release_notes: true
