@@ -5,7 +5,6 @@ import { RHYTHMS } from './engine.js';
 import { startEcg } from './ecg.js';
 import { ICONS } from './icons.js';
 import { formatClock, formatVital, VITAL_NAMES } from './measure.js';
-import { patientSvg } from './patient.js';
 import { store } from './store.js';
 import { confirmSheet, esc, openSheet, vibrate } from './ui.js';
 
@@ -71,7 +70,6 @@ export function mountCase(root, run, { onEnd, onAbort }) {
         </div>
         <span class="state-pill ${run.state.arrest ? 'bad' : 'ok'}">${esc(run.state.label)}</span>
       </div>
-      ${patientSvg(run)}
       <p class="look">${esc(run.state.look)}</p>
       <div class="chips">${chips.map(([t, c]) => `<span class="chip ${c}">${esc(t)}</span>`).join('')}</div>`;
   }

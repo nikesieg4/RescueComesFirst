@@ -295,11 +295,7 @@ details summary { cursor: pointer; font-weight: 600; color: var(--blue); padding
 .state-pill { font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
 .state-pill.bad { background: color-mix(in srgb, var(--red) 15%, var(--surface)); color: var(--red); }
 .state-pill.ok { background: color-mix(in srgb, var(--green) 15%, var(--surface)); color: var(--green); }
-.patient-svg { width: 100%; max-height: 84px; display: block; margin: 6px 0; }
-.pt-floor { fill: var(--surface-2); }
-.look { font-size: 0.9rem; color: var(--muted); margin: 2px 0 6px; }
-.cpr-hands { animation: cpr 0.55s ease-in-out infinite; transform-origin: 112px 70px; }
-@keyframes cpr { 50% { transform: scale(0.82); } }
+.look { font-size: 0.95rem; margin: 8px 0; }
 
 .monitor { background: #0a0d11; border-radius: var(--radius); padding: 8px; color: #e9eef4; }
 .ecg-wrap { position: relative; height: 70px; margin-bottom: 6px; border-bottom: 1px solid #1d252f; }
@@ -380,8 +376,7 @@ details summary { cursor: pointer; font-weight: 600; color: var(--blue); padding
   .case-left { flex: 1 1 50%; max-height: none; padding: 12px; }
   .case-right { flex: 1 1 50%; border-radius: 0; box-shadow: none; border-left: 1px solid var(--line); }
   .last-result { display: none; }
-  .patient-svg { max-height: 150px; }
-  .monitor { order: 0; }
+    .monitor { order: 0; }
   .vital.empty { display: flex; }
   .vitals { grid-template-columns: repeat(4, 1fr); }
   .ecg-wrap { height: 70px; }
@@ -394,8 +389,7 @@ details summary { cursor: pointer; font-weight: 600; color: var(--blue); padding
   .home { max-width: 720px; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  .patient-svg { max-height: 90px; }
-  .action-btn { min-height: 60px; }
+    .action-btn { min-height: 60px; }
 }
 @media (min-width: 700px) {
   .home { padding-top: calc(60px + var(--safe-t)); }
