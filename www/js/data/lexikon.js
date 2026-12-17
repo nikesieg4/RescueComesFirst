@@ -435,6 +435,7 @@ export const LEXIKON = [
     summary: 'Unterstützung bei Gefahren, Gewalt und technischer Rettung.',
     body: [
       'Die Polizei wird bei Gewalt, Verkehrsunfällen, unklaren Todesfällen oder zur Absicherung nachgefordert. Die Feuerwehr (z. B. mit dem LHF, dem Löschhilfeleistungsfahrzeug) hilft bei Bränden, eingeklemmten Personen, Tragehilfe oder Türöffnungen.',
+      'Bei zeitkritischen Notfällen wie einer Reanimation schickt die Leitstelle das nächstgelegene LHF als First Responder mit. Die Besatzung ist rettungsdienstlich ausgebildet und hat AED, Sauerstoff, Beutel-Masken-Beatmung und Absaugung an Bord. Als Ersthelfer oder Schulsanitäter kannst du an das LHF übergeben.',
     ],
   },
 ];

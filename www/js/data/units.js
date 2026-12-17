@@ -7,7 +7,9 @@ export const UNITS = [
   { id: 'stemo', name: 'STEMO', long: 'Stroke-Einsatz-Mobil', eta: 900, level: 6, caps: [] },
   { id: 'rth', name: 'RTH', long: 'Rettungshubschrauber (Christoph 31)', eta: 840, level: 6, caps: [] },
   { id: 'ktw', name: 'KTW', long: 'Krankentransportwagen', eta: 1200, level: 3, caps: ['o2'] },
-  { id: 'lhf', name: 'LHF', long: 'Löschhilfeleistungsfahrzeug (Feuerwehr)', eta: 420, level: 0, caps: [] },
+  // Das LHF fährt in Berlin bei zeitkritischen Notfällen als First Responder mit. Die Besatzung ist
+  // rettungsdienstlich ausgebildet; ihr Material (shares) steht nach dem Eintreffen auch dir zur Verfügung.
+  { id: 'lhf', name: 'LHF', long: 'Löschhilfeleistungsfahrzeug (Feuerwehr)', eta: 420, level: 3, shares: true, caps: ['aed', 'o2', 'bvm', 'absaugung', 'pulsoxy', 'rr', 'beatmungsmaske', 'handschuhe', 'rettungsdecke', 'verband', 'druckverband', 'tourniquet'] },
   { id: 'polizei', name: 'Polizei', long: 'Funkwagen der Polizei Berlin', eta: 360, level: 0, caps: [] },
 ];
 

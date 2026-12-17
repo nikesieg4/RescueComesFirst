@@ -21,7 +21,7 @@ export default {
       ],
       requiredAlarms: ['rtw', 'nef'],
       // Längere Anfahrt, damit AED, Schocks und ROSC vor dem Eintreffen möglich sind
-      eta: { rtw: 720, nef: 840 },
+      eta: { rtw: 900, nef: 1020, lhf: 840 },
     },
     ssd: {
       location: 'Schule in Berlin-Neukölln, Turnhalle',
@@ -33,7 +33,7 @@ export default {
       ],
       requiredAlarms: ['rtw', 'nef'],
       // Längere Anfahrt, damit AED, Schocks und ROSC vor dem Eintreffen möglich sind
-      eta: { rtw: 720, nef: 840 },
+      eta: { rtw: 900, nef: 1020, lhf: 840 },
     },
     rh: {
       location: 'Halbmarathon, Sanitätsposten Straße des 17. Juni',
@@ -42,7 +42,7 @@ export default {
       flags: ['team'],
       requiredAlarms: ['rtw', 'nef'],
       // Längere Anfahrt, damit AED, Schocks und ROSC vor dem Eintreffen möglich sind
-      eta: { rtw: 720, nef: 840 },
+      eta: { rtw: 900, nef: 1020, lhf: 840 },
     },
     rettungsdienst: {
       appliesTo: ['rs', 'notsan'],
@@ -56,6 +56,9 @@ export default {
     },
   },
 
+  // In etwa 40 % der Einsätze ist der Rhythmus nach dem ersten Schock vorübergehend nicht schockbar
+  randomFlags: [{ flag: 'variant_nonshock', chance: 0.4 }],
+
   initialState: 'arrest_vf',
   states: {
     arrest_vf: {
@@ -65,6 +68,15 @@ export default {
       rhythm: 'vf',
       look: 'Reglos, grau-bläuliche Haut, vereinzelte schnappende Atemzüge',
       vitals: { hr: 0, rr: 3, spo2: null, sys: null, dia: null, bz: 118, temp: 36.4, etco2: 17, gcs: 3 },
+    },
+    arrest_nonshock: {
+      label: 'Kreislaufstillstand',
+      arrest: true,
+      shockable: false,
+      rhythm: 'pea',
+      findingsLike: 'arrest_vf',
+      look: 'Reglos, grau-bläuliche Haut, keine normale Atmung',
+      vitals: { hr: 0, rr: 0, spo2: null, sys: null, dia: null, bz: 118, temp: 36.4, etco2: 16, gcs: 3 },
     },
     asystole: {
       label: 'Kreislaufstillstand (Asystolie)',
@@ -89,6 +101,23 @@ export default {
       id: 'rosc',
       when: { state: 'arrest_vf', minTag: { shock: 2 }, cprSinceShockGte: 100 },
       then: { goto: 'rosc', message: 'Der Patient bewegt sich, hustet und beginnt normal zu atmen. Ein Spontankreislauf ist zurückgekehrt (ROSC).', tone: 'good' },
+    },
+    {
+      // Variante: nach dem ersten Schock kein schockbarer Rhythmus (keine Meldung, nur der AED zeigt es)
+      id: 'nonshock',
+      when: { afterAction: 'aed_shock', state: 'arrest_vf', flags: ['variant_nonshock'], maxTag: { shock: 1 } },
+      then: { goto: 'arrest_nonshock' },
+    },
+    {
+      // Nach der nächsten Analyse (etwa zwei HLW-Zyklen) flimmert das Herz wieder
+      id: 'refib',
+      when: { state: 'arrest_nonshock', cprSinceShockGte: 200 },
+      then: { goto: 'arrest_vf' },
+    },
+    {
+      id: 'asystole_nonshock',
+      when: { state: 'arrest_nonshock', noFlowGte: 300 },
+      then: { goto: 'asystole', message: 'Zu lange ohne Herzdruckmassage: Im EKG ist keine elektrische Aktivität mehr zu sehen. Die Überlebenschancen sinken jede Minute.', tone: 'alert' },
     },
     {
       id: 'asystole',
@@ -191,6 +220,7 @@ export default {
     { label: 'Wenig Unterbrechung der Herzdruckmassage', points: 15, check: { type: 'noFlow', full: 90, half: 150 }, explain: 'Jede Sekunde ohne Herzdruckmassage verschlechtert die Prognose.' },
     { label: 'AED/Defibrillator angeschlossen', points: 15, check: { type: 'done', actions: ['aed_attach'] } },
     { label: 'Schock abgegeben', points: 15, check: { type: 'tag', tag: 'shock', min: 1 } },
+    { label: 'Nach „Kein Schock empfohlen“ sofort weiter Herzdruckmassage', points: 10, check: { type: 'rule', rules: ['refib'], ifReached: 'arrest_nonshock' }, explain: 'Empfiehlt der AED keinen Schock, sofort mit der Herzdruckmassage weitermachen.' },
     { label: 'Beatmung durchgeführt', points: 5, check: { type: 'tag', tag: 'ventilation', min: 1 } },
     { label: 'Spontankreislauf erreicht (ROSC)', points: 20, check: { type: 'reached', state: 'rosc' } },
     { label: 'Atmung nach ROSC kontrolliert', points: 5, check: { type: 'done', actions: ['check_breathing', 'count_rr', 'spo2', 'etco2'], inState: 'rosc' } },
@@ -203,7 +233,7 @@ export default {
     { label: '12-Kanal-EKG nach ROSC', points: 10, minRank: 4, check: { type: 'done', actions: ['ecg12'], inState: 'rosc' }, explain: 'Nach ROSC zeigt das 12-Kanal-EKG oft die Ursache, hier einen Hinterwandinfarkt.' },
     { label: 'Gefäßzugang gelegt', points: 5, minRank: 5, check: { type: 'done', actions: ['iv', 'io'] } },
     { label: 'Richtige Verdachtsdiagnose', points: 20, check: { type: 'diagnosis' } },
-    { label: 'Lagerung mit erhöhtem Oberkörper oder Beinen während der Reanimation', points: -10, check: { type: 'done', actions: ['upper_body', 'shock_pos'], inState: ['arrest_vf', 'asystole'] } },
+    { label: 'Lagerung mit erhöhtem Oberkörper oder Beinen während der Reanimation', points: -10, check: { type: 'done', actions: ['upper_body', 'shock_pos'], inState: ['arrest_vf', 'arrest_nonshock', 'asystole'] } },
     { label: 'Herzdruckmassage trotz Spontankreislauf fortgesetzt', points: -5, check: { type: 'done', actions: ['cpr_cycle', 'cpr_only', 'cpr_bvm'], inState: 'rosc' } },
     { label: 'Adrenalin vor dem dritten Schock gegeben', points: -5, minRank: 5, check: { type: 'flag', flag: 'adr_early' }, explain: 'Bei schockbarem Rhythmus wird Adrenalin erst nach dem 3. Schock gegeben.' },
     { label: 'Nicht benötigte Einsatzmittel alarmiert', points: -5, check: { type: 'unneededAlarm', units: ['stemo', 'rth', 'ktw'] } },

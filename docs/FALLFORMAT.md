@@ -41,7 +41,8 @@ Schlüssel ist eine Rollen-ID oder ein frei wählbarer Name mit `appliesTo: [...
 | `sceneItems` | Material vor Ort, das geholt werden muss: `{ name, caps: ['aed'], fetchAction: 'fetch_aed', delay: 60, fetchText, arrivalText }` |
 | `presetUnits` | Bereits alarmierte Einheiten: `[{ unit: 'nef', eta: 420 }]` |
 | `requiredAlarms` | Einheiten, die nachalarmiert werden sollten (für die Bewertung) |
-| `eta` | Abweichende Anfahrtszeiten in Sekunden, z. B. `{ rtw: 300 }` |
+| `eta` | Abweichende Anfahrtszeiten in Sekunden, z. B. `{ rtw: 300, lhf: 240 }` |
+| `randomFlags` | Zufällige Varianten: `[{ flag: 'variant_x', chance: 0.4 }]` setzt das Flag beim Start mit 40 % Wahrscheinlichkeit |
 
 ### states
 

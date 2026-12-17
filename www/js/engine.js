@@ -38,6 +38,9 @@ export class CaseRun {
     this.stateSince = 0;
     this.visited = { [this.stateId]: 0 };
     this.flags = new Set(this.ctx.flags ?? []);
+    // Zufällige Fallvarianten, z. B. ein Rhythmuswechsel nach dem ersten Schock
+    const rand = settings.rand ?? Math.random;
+    for (const r of caseDef.randomFlags ?? []) if (rand() < r.chance) this.flags.add(r.flag);
     if (role.vehicle) this.flags.add('team');
     this.history = [];
     this.log = [];
@@ -73,6 +76,8 @@ export class CaseRun {
   caps() {
     const caps = new Set(this.baseCaps);
     for (const s of this.sceneItems) if (s.available) s.caps.forEach((c) => caps.add(c));
+    // Material eingetroffener Einheiten, die es teilen (z. B. LHF)
+    for (const u of this.arrivedUnits()) if (u.shares) u.caps.forEach((c) => caps.add(c));
     return caps;
   }
 
@@ -191,7 +196,11 @@ export class CaseRun {
         break;
       }
       case 'end':
-        this.push('action', label, { result: action.endType === 'transport' ? 'Patient wird transportfertig gemacht.' : 'Strukturierte Übergabe an die eingetroffenen Kräfte.' });
+        if (action.endType === 'transport') this.push('action', label, { result: 'Patient wird transportfertig gemacht.' });
+        else {
+          const to = this.arrivedUnits().filter((u) => u.level > this.role.rank).map((u) => u.name);
+          this.push('action', label, { result: `Strukturierte Übergabe an die eingetroffenen Kräfte (${to.join(', ')}).` });
+        }
         break;
       default:
         this.push('action', label, { result: this.findingFor(action) });
@@ -291,6 +300,7 @@ export class CaseRun {
       if (typeof f === 'string') return f;
       for (const flag of this.flags) if (f[`flag:${flag}`]) return f[`flag:${flag}`];
       if (f[this.stateId] !== undefined) return f[this.stateId];
+      if (this.state.findingsLike && f[this.state.findingsLike] !== undefined) return f[this.state.findingsLike];
       if (f.default !== undefined) return f.default;
     }
     return action.finding ?? this.defaultFinding(action);

@@ -143,7 +143,7 @@ export default {
     { label: 'Kreislauf kontrolliert (Puls oder Blutdruck)', points: 5, minRank: 2, check: { type: 'done', actions: ['pulse', 'bp'] } },
     { label: 'Zugang und Infusion', points: 10, minRank: 5, check: { type: 'done', actions: ['infusion'] } },
     { label: 'Richtige Verdachtsdiagnose', points: 20, check: { type: 'diagnosis' } },
-    { label: 'Nicht benötigte Einsatzmittel alarmiert', points: -5, check: { type: 'unneededAlarm', units: ['stemo', 'lhf'] } },
+    { label: 'Nicht benötigte Einsatzmittel alarmiert', points: -5, check: { type: 'unneededAlarm', units: ['stemo'] } },
   ],
 
   debrief: {

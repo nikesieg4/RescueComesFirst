@@ -164,7 +164,7 @@ export default {
     { label: 'Atmung hat sich gebessert', points: 15, check: { type: 'reached', state: 'improved' } },
     { label: 'Richtige Verdachtsdiagnose', points: 20, check: { type: 'diagnosis' } },
     { label: 'Flach oder mit hochgelagerten Beinen gelagert', points: -10, check: { type: 'flag', flag: 'bad_position' }, explain: 'Bei Atemnot immer mit erhöhtem Oberkörper lagern.' },
-    { label: 'Nicht benötigte Einsatzmittel alarmiert', points: -5, check: { type: 'unneededAlarm', units: ['stemo', 'lhf', 'polizei'] } },
+    { label: 'Nicht benötigte Einsatzmittel alarmiert', points: -5, check: { type: 'unneededAlarm', units: ['stemo', 'polizei'] } },
   ],
 
   debrief: {

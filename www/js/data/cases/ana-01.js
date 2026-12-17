@@ -132,7 +132,7 @@ export default {
     { label: 'Anaphylaktischer Schock verhindert', points: 10, check: { type: 'notReached', state: 'critical' } },
     { label: 'Zustand hat sich gebessert', points: 15, check: { type: 'reached', state: 'improving' } },
     { label: 'Richtige Verdachtsdiagnose', points: 20, check: { type: 'diagnosis' } },
-    { label: 'Nicht benötigte Einsatzmittel alarmiert', points: -5, check: { type: 'unneededAlarm', units: ['stemo', 'lhf'] } },
+    { label: 'Nicht benötigte Einsatzmittel alarmiert', points: -5, check: { type: 'unneededAlarm', units: ['stemo'] } },
   ],
 
   debrief: {
