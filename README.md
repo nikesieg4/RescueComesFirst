@@ -18,7 +18,14 @@ Punkten, XP und Nachbesprechung.
 - **Hauptmenü**: Fall starten, Szenarien, Qualifikationen (Berlin), Lexikon,
   Einstellungen (Design, Maßeinheiten, Level), Anmelden (geplant für 2.0).
 
-Enthalten ist ein Testfall: Reanimation mit AED, spielbar in allen Rollen.
+Enthaltene Testfälle, jeweils spielbar in allen Rollen:
+
+- Plötzlich zusammengebrochen: Reanimation mit AED
+- Verwirrt an der Kasse: Unterzuckerung
+- Keine Luft nach dem Lauf: Asthmaanfall
+- Scherben in der Werkstatt: lebensbedrohliche Blutung
+- Die Tasse fällt: Schlaganfall mit STEMO
+- Wespe im Biergarten: Anaphylaxie
 
 ## Starten
 

@@ -5,6 +5,7 @@ export function startEcg(canvas, getSignal) {
   let x = 0;
   let last = performance.now();
   let phase = 0; // Position im aktuellen Herzzyklus (0..1)
+  let rate = 1;
   let t = 0;
   let prevY = null;
   let raf = 0;
@@ -39,8 +40,12 @@ export function startEcg(canvas, getSignal) {
         break;
       default: {
         const hr = sig.hr || 70;
-        phase += (dt * hr) / 60;
-        if (phase > 1) phase -= 1;
+        phase += (dt * hr * rate) / 60;
+        if (phase > 1) {
+          phase -= 1;
+          // Vorhofflimmern: unregelmäßige Abstände
+          rate = sig.rhythm === 'afib' ? 0.7 + Math.random() * 0.6 : 1;
+        }
         v = beat(phase);
       }
     }

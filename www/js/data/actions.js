@@ -23,7 +23,7 @@ export const CATEGORIES = [
   { id: 'd', short: 'D', name: 'D – Neurologie' },
   { id: 'e', short: 'E', name: 'E – Erweiterte Untersuchung' },
   { id: 'lage', short: 'Lagerung', name: 'Lagerung und Betreuung' },
-  { id: 'med', short: 'Medikamente', name: 'Zugang und Medikamente' },
+  { id: 'med', short: 'Medikamente', name: 'Medikamente und Zugang' },
   { id: 'komm', short: 'Funk', name: 'Notruf, Nachalarmierung und Übergabe' },
 ];
 
@@ -42,6 +42,7 @@ export const ACTIONS = [
   A({ id: 'x_check', cat: 'x', label: 'Nach lebensbedrohlicher Blutung suchen', dur: 10 }),
   A({ id: 'pressure_bandage', cat: 'x', label: 'Druckverband anlegen', needs: ['verband'], dur: 45, sets: ['pressure_bandage'] }),
   A({ id: 'tourniquet', cat: 'x', label: 'Tourniquet anlegen', needs: ['tourniquet'], dur: 30, once: true, sets: ['tourniquet'] }),
+  A({ id: 'direct_pressure', cat: 'x', label: 'Blutung direkt abdrücken', dur: 10, caseOnly: true, sets: ['pressure'] }),
   A({ id: 'pelvic_binder', cat: 'x', label: 'Beckenschlinge anlegen', minRank: 3, needs: ['beckenschlinge'], dur: 60, once: true, sets: ['pelvic_binder'] }),
 
   // A
@@ -77,9 +78,9 @@ export const ACTIONS = [
   A({ id: 'cpr_bvm', cat: 'c', label: 'HLW 30:2 mit Beutel-Maske (2 Minuten)', minRank: 3, needs: ['bvm'], dur: 120, when: 'arrest', tags: ['cpr', 'ventilation'], finding: '2 Minuten Thoraxkompressionen, Beatmung mit Beutel und Maske.' }),
   A({ id: 'cpr_delegate', cat: 'c', label: 'Helfer übernimmt Herzdruckmassage', dur: 5, when: 'arrest', tags: ['cpr'], forbids: ['cpr_running'], sets: ['cpr_running'], requiresAny: { flags: ['bystanders', 'team'], reason: 'Kein zweiter Helfer vor Ort' }, finding: 'Ein Helfer führt jetzt durchgehend die Herzdruckmassage durch. Andere Maßnahmen laufen parallel.' }),
   A({ id: 'cpr_stop', cat: 'c', label: 'Herzdruckmassage beenden', dur: 2, requires: { cpr_running: '' }, clears: ['cpr_running'], tags: ['handsoff'], finding: 'Die Herzdruckmassage wurde beendet.' }),
-  A({ id: 'aed_attach', cat: 'c', label: 'AED-Elektroden kleben', needs: ['aed'], dur: 20, once: true, sets: ['aed_attached'], finding: 'Oberkörper frei gemacht, Elektroden rechts unter dem Schlüsselbein und links seitlich am Brustkorb aufgeklebt. Der AED ist eingeschaltet.' }),
-  A({ id: 'aed_analyze', cat: 'c', label: 'Rhythmusanalyse (nicht berühren)', needs: ['aed'], dur: 10, requires: { aed_attached: 'Elektroden noch nicht geklebt' }, tags: ['handsoff'], effect: 'aedAnalyze' }),
-  A({ id: 'aed_shock', cat: 'c', label: 'Schock abgeben', needs: ['aed'], dur: 5, requires: { shock_advised: 'Der AED empfiehlt aktuell keinen Schock' }, clears: ['shock_advised'], tags: ['shock', 'handsoff'], effect: 'shock' }),
+  A({ id: 'aed_attach', cat: 'c', label: 'AED-Elektroden kleben', needs: ['aed'], dur: 20, once: true, when: 'arrest', sets: ['aed_attached'], finding: 'Oberkörper frei gemacht, Elektroden rechts unter dem Schlüsselbein und links seitlich am Brustkorb aufgeklebt. Der AED ist eingeschaltet.' }),
+  A({ id: 'aed_analyze', cat: 'c', label: 'Rhythmusanalyse (nicht berühren)', needs: ['aed'], dur: 10, hideUnless: 'aed_attached', requires: { aed_attached: 'Elektroden noch nicht geklebt' }, tags: ['handsoff'], effect: 'aedAnalyze' }),
+  A({ id: 'aed_shock', cat: 'c', label: 'Schock abgeben', needs: ['aed'], dur: 5, hideUnless: 'aed_attached', requires: { shock_advised: 'Der AED empfiehlt aktuell keinen Schock' }, clears: ['shock_advised'], tags: ['shock', 'handsoff'], effect: 'shock' }),
   A({ id: 'ecg_monitor', cat: 'c', label: 'EKG-Monitor anschließen', minRank: 4, needs: ['ekg'], dur: 20, once: true, effect: 'monitor', monitor: 'ecg' }),
   A({ id: 'ecg12', cat: 'c', label: '12-Kanal-EKG schreiben', minRank: 4, needs: ['ekg12'], dur: 60 }),
 
@@ -106,11 +107,17 @@ export const ACTIONS = [
   A({ id: 'cool', cat: 'lage', label: 'Kühlen', needs: ['kaelte'], dur: 20, finding: 'Kältekompresse aufgelegt (nicht direkt auf die Haut).' }),
   A({ id: 'reassure', cat: 'lage', label: 'Betreuen und beruhigen', dur: 30 }),
 
+  // Hilfe bei Eigenmedikation und Zucker (nur in Fällen, die sie freigeben)
+  A({ id: 'oral_glucose', cat: 'med', label: 'Traubenzucker / Zuckergetränk geben', dur: 30, caseOnly: true, when: 'circulation' }),
+  A({ id: 'patient_inhaler', cat: 'med', label: 'Eigenes Notfallspray anwenden lassen', dur: 30, caseOnly: true, when: 'circulation', tags: ['bronchodilator'] }),
+  A({ id: 'patient_autoinjector', cat: 'med', label: 'Adrenalin-Autoinjektor des Patienten anwenden', dur: 15, caseOnly: true, once: true, when: 'circulation', tags: ['adrenaline_im'] }),
+
   // Zugang und Medikamente (Notfallsanitäter)
   A({ id: 'iv', cat: 'med', label: 'i.v.-Zugang legen', minRank: 5, needs: ['iv'], dur: 60, once: true, sets: ['access'], finding: 'Venenverweilkanüle am Unterarm gelegt, sicher fixiert.' }),
   A({ id: 'io', cat: 'med', label: 'i.o.-Zugang legen', minRank: 5, needs: ['io'], dur: 30, once: true, sets: ['access'], finding: 'Intraossärer Zugang am proximalen Schienbein gelegt.' }),
   A({ id: 'infusion', cat: 'med', label: 'Vollelektrolytlösung 500 ml', minRank: 5, needs: ['infusion'], dur: 10, requires: { access: 'Kein Gefäßzugang' }, once: true, sets: ['infusion'], finding: 'Infusion läuft.' }),
   A({ id: 'adrenaline', cat: 'med', label: 'Adrenalin 1 mg i.v./i.o.', minRank: 5, needs: ['medikamente'], dur: 10, requires: { access: 'Kein Gefäßzugang' }, tags: ['adrenaline'], finding: '1 mg Adrenalin verabreicht und nachgespült.' }),
+  A({ id: 'adrenaline_im', cat: 'med', label: 'Adrenalin 0,5 mg i.m.', minRank: 5, needs: ['medikamente'], dur: 10, when: 'circulation', tags: ['adrenaline_im'], finding: '0,5 mg Adrenalin in die Außenseite des Oberschenkels injiziert.' }),
   A({ id: 'amiodarone', cat: 'med', label: 'Amiodaron 300 mg i.v./i.o.', minRank: 5, needs: ['medikamente'], dur: 10, requires: { access: 'Kein Gefäßzugang' }, once: true, tags: ['amiodarone'], finding: '300 mg Amiodaron verabreicht.' }),
   A({ id: 'glucose', cat: 'med', label: 'Glukose i.v. (titriert)', minRank: 5, needs: ['medikamente'], dur: 30, requires: { access: 'Kein Gefäßzugang' }, tags: ['glucose'] }),
   A({ id: 'asa', cat: 'med', label: 'Acetylsalicylsäure i.v.', minRank: 5, needs: ['medikamente'], dur: 15, requires: { access: 'Kein Gefäßzugang' }, once: true, tags: ['asa'] }),

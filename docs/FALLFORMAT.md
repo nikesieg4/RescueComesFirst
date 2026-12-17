@@ -17,6 +17,7 @@ Befunde, richtige Maßnahmen, Verlauf); sie werden dann in dieses Format übertr
 | `difficulty` | 1 bis 3, erhöht die XP |
 | `roles` | Rollen, die den Fall spielen können: `ersthelfer`, `ssd`, `rh`, `rs`, `notsan` |
 | `timeOfDay` | Uhrzeit der Alarmierung, z. B. `'17:42'` |
+| `extraActions` | Maßnahmen, die nur in diesem Fall erscheinen: `oral_glucose` (Traubenzucker), `patient_inhaler` (eigenes Notfallspray), `patient_autoinjector` (eigener Adrenalin-Pen), `direct_pressure` (Blutung abdrücken) |
 | `patient` | `name`, `age`, `sex` (`m`/`w`/`d`), `weightKg`, `heightCm` |
 | `contexts` | Lage je Rolle (siehe unten) |
 | `initialState`, `states` | Patientenzustände mit Vitalwerten |
@@ -101,7 +102,7 @@ Alle Maßnahmen-IDs stehen in `www/js/data/actions.js`.
 { label: 'Text', points: 10, minRank, maxRank, roles, explain, check: { type, ... } }
 ```
 
-Negative Punkte sind Abzüge. Prüfungen (`check.type`):
+Negative Punkte sind Abzüge. Mit `ifReached: 'zustand'` in `check` zählt ein Punkt nur, wenn dieser Zustand im Verlauf aufgetreten ist. Prüfungen (`check.type`):
 
 | Typ | Parameter | Erfüllt, wenn |
 | --- | --- | --- |
@@ -111,7 +112,9 @@ Negative Punkte sind Abzüge. Prüfungen (`check.type`):
 | `unneededAlarm` | `units` | eine dieser Einheiten wurde unnötig alarmiert |
 | `noFlow` | `full`, `half` | No-Flow-Zeit unter `full` (voll) bzw. `half` (halb) |
 | `reached` | `state` | Zustand wurde erreicht |
+| `notReached` | `state` | Zustand wurde nie erreicht (z. B. Schock verhindert) |
 | `flag` | `flag` | Flag wurde gesetzt |
+| `rule` | `rules`, `within` | eine der Regeln hat (rechtzeitig) ausgelöst |
 | `diagnosis` | | richtige Verdachtsdiagnose gewählt |
 
 Rang der Rollen: 1 Ersthelfer, 2 Schulsanitätsdienst, 3 Sanitäter/Rettungshelfer,

@@ -49,6 +49,7 @@ export class CaseRun {
     this.monitors = new Set();
     this.measured = {}; // key -> {value, t}
     this.firedRules = new Set();
+    this.firedAt = {};
     this.alarms = []; // {unit, calledAt, arrivesAt, arrived, preset}
     this.sceneItems = (this.ctx.sceneItems ?? []).map((s) => ({ ...s, fetchedAt: null, available: false }));
     this.ended = null;
@@ -89,6 +90,8 @@ export class CaseRun {
     if (action.when === 'circulation' && st.arrest) return { visible: false };
     if (action.effect === 'fetch' && !this.sceneItems.some((s) => s.fetchAction === action.id)) return { visible: false };
     if (action.needsVehicle && !role.vehicle) return { visible: false };
+    if (action.hideUnless && !this.flags.has(action.hideUnless)) return { visible: false };
+    if (action.caseOnly && !(this.c.extraActions ?? []).includes(action.id)) return { visible: false };
     if (action.effect === 'bystanders' && !this.ctx.bystanders) return { visible: false };
     if (action.id === 'cpr_stop' && !this.flags.has('cpr_running')) return { visible: false };
     if (action.id === 'cpr_delegate' && this.flags.has('cpr_running')) return { visible: false };
@@ -191,7 +194,7 @@ export class CaseRun {
         this.push('action', label, { result: action.endType === 'transport' ? 'Patient wird transportfertig gemacht.' : 'Strukturierte Übergabe an die eingetroffenen Kräfte.' });
         break;
       default:
-        this.push('action', label, { result: action.finding ?? this.findingFor(action) });
+        this.push('action', label, { result: this.findingFor(action) });
     }
 
     for (const f of action.sets ?? []) this.flags.add(f);
@@ -250,6 +253,7 @@ export class CaseRun {
       if (!rule.repeat && this.firedRules.has(rule.id)) continue;
       if (!this.matches(rule.when, trigger)) continue;
       this.firedRules.add(rule.id);
+      this.firedAt[rule.id] ??= this.clock;
       const then = rule.then;
       if (then.goto && then.goto !== this.stateId) {
         this.stateId = then.goto;
@@ -289,7 +293,7 @@ export class CaseRun {
       if (f[this.stateId] !== undefined) return f[this.stateId];
       if (f.default !== undefined) return f.default;
     }
-    return this.defaultFinding(action);
+    return action.finding ?? this.defaultFinding(action);
   }
 
   defaultFinding(action) {
@@ -369,6 +373,8 @@ export class CaseRun {
   }
 
   check(c, diagnosisId) {
+    // Nur werten, wenn ein bestimmter Zustand im Verlauf erreicht wurde
+    if (c.ifReached && this.visited[c.ifReached] === undefined) return null;
     switch (c.type) {
       case 'done': {
         const t = this.firstTime(c.actions, c.inState);
@@ -401,8 +407,13 @@ export class CaseRun {
         return this.visited[c.state] !== undefined;
       case 'flag':
         return this.flags.has(c.flag) || this.firedFlagEver(c.flag);
-      case 'rule':
-        return this.firedRules.has(c.rule);
+      case 'rule': {
+        const times = (c.rules ?? [c.rule]).map((r) => this.firedAt[r]).filter((t) => t !== undefined);
+        if (!times.length) return false;
+        return c.within === undefined || Math.min(...times) <= c.within;
+      }
+      case 'notReached':
+        return this.visited[c.state] === undefined;
       case 'diagnosis':
         return (this.c.diagnosis?.correct ?? []).includes(diagnosisId);
       default:
