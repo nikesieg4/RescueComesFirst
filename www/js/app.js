@@ -11,7 +11,7 @@ import { formatHeight, formatTimeOfDay, formatWeight, UNIT_SYSTEMS } from './mea
 import { isRoleUnlocked, levelInfo, SOLVED_PCT, store, xpForResult } from './store.js';
 import { applyTheme, confirmSheet, esc, richText, toast, topbar } from './ui.js';
 
-export const VERSION = '1.1.1';
+export const VERSION = '1.1.2';
 
 const app = document.getElementById('app');
 let activeCase = null; // { run, cleanup }

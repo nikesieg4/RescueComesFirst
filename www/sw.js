@@ -1,5 +1,5 @@
 // Service Worker: Offline-Nutzung der Web-App. Bei neuen Versionen CACHE erhöhen.
-const CACHE = 'rcf-1.1.1';
+const CACHE = 'rcf-1.1.2';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(

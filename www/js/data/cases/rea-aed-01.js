@@ -20,6 +20,8 @@ export default {
         { id: 'aed_public', name: 'Öffentlicher AED', caps: ['aed'], fetchAction: 'fetch_aed', delay: 60, fetchText: 'Eine Passantin läuft los, um den AED vom Treppenaufgang zu holen.', arrivalText: 'Die Passantin kommt mit dem AED zurück.' },
       ],
       requiredAlarms: ['rtw', 'nef'],
+      // Längere Anfahrt, damit AED, Schocks und ROSC vor dem Eintreffen möglich sind
+      eta: { rtw: 720, nef: 840 },
     },
     ssd: {
       location: 'Schule in Berlin-Neukölln, Turnhalle',
@@ -30,6 +32,8 @@ export default {
         { id: 'aed_school', name: 'Schul-AED', caps: ['aed'], fetchAction: 'fetch_aed', delay: 60, fetchText: 'Eine Schülerin rennt los, um den AED aus dem Foyer zu holen.', arrivalText: 'Die Schülerin bringt den AED.' },
       ],
       requiredAlarms: ['rtw', 'nef'],
+      // Längere Anfahrt, damit AED, Schocks und ROSC vor dem Eintreffen möglich sind
+      eta: { rtw: 720, nef: 840 },
     },
     rh: {
       location: 'Halbmarathon, Sanitätsposten Straße des 17. Juni',
@@ -37,6 +41,8 @@ export default {
       bystanders: true,
       flags: ['team'],
       requiredAlarms: ['rtw', 'nef'],
+      // Längere Anfahrt, damit AED, Schocks und ROSC vor dem Eintreffen möglich sind
+      eta: { rtw: 720, nef: 840 },
     },
     rettungsdienst: {
       appliesTo: ['rs', 'notsan'],
