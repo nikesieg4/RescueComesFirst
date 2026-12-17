@@ -196,6 +196,10 @@ ul { margin: 0.4em 0; padding-left: 1.2em; }
 .search input { flex: 1; border: 0; background: transparent; min-height: 50px; font: inherit; color: inherit; outline: none; }
 
 .kit-list { list-style: none; padding: 0; }
+.group-intro { margin: -2px 2px 8px; }
+.facts { display: flex; flex-direction: column; gap: 10px; }
+.fact { display: flex; flex-direction: column; gap: 2px; }
+.fact + .fact { border-top: 1px solid var(--line); padding-top: 10px; }
 .kit-list li { display: flex; flex-direction: column; padding: 6px 0; border-bottom: 1px solid var(--line); }
 details summary { cursor: pointer; font-weight: 600; color: var(--blue); padding: 6px 0; }
 
@@ -396,3 +400,4 @@ details summary { cursor: pointer; font-weight: 600; color: var(--blue); padding
   .logo-mark { width: 110px; height: 110px; border-radius: 26px; }
   .brand-rcf { font-size: 3.4rem; }
 }
+.list-row .case-main .small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

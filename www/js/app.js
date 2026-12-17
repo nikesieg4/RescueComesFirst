@@ -11,7 +11,7 @@ import { formatHeight, formatTimeOfDay, formatWeight, UNIT_SYSTEMS } from './mea
 import { isRoleUnlocked, levelInfo, SOLVED_PCT, store, xpForResult } from './store.js';
 import { applyTheme, confirmSheet, esc, richText, toast, topbar } from './ui.js';
 
-export const VERSION = '1.1.0';
+export const VERSION = '1.1.1';
 
 const app = document.getElementById('app');
 let activeCase = null; // { run, cleanup }
@@ -294,18 +294,18 @@ function scenarios() {
 function qualifications() {
   view(`${topbar('Qualifikationen')}
     <div class="content">
-      <p class="muted">Qualifikationen in Erster Hilfe und Rettungsdienst mit Bezug auf das Land Berlin. Die Rollen im Spiel schaltest du mit steigendem Level frei.</p>
+      <p class="muted">Kurse und Ausbildungen, die man in Berlin tatsächlich machen kann, von der Ersten Hilfe bis zum Notfallsanitäter. Daneben steht, welcher Rolle im Spiel sie entsprechen.</p>
       ${QUALIFICATION_GROUPS.map((g) => `<h2 class="section">${esc(g.name)}</h2>
+        ${g.intro ? `<p class="muted small group-intro">${esc(g.intro)}</p>` : ''}
         <div class="list">${g.items.map((q) => {
           const role = roleById(q.role);
-          const unlocked = role && isRoleUnlocked(role);
           return `<a class="list-row" href="#/qualifikationen/${q.id}">
-            <span class="role-pill">${esc(role?.short ?? '')}</span>
-            <span class="case-main"><b>${esc(q.name)}</b><span class="muted small">Im Spiel: ${esc(role?.name ?? '-')}${unlocked ? '' : ` · ab Level ${role.unlockLevel}`}</span></span>
-            ${unlocked ? ICONS.chevron : ICONS.lock}
+            <span class="case-main"><b>${esc(q.name)}</b><span class="muted small">${esc(q.duration)}</span></span>
+            <span class="role-pill" title="Rolle im Spiel: ${esc(role?.name ?? '')}">${esc(role?.short ?? '')}</span>
+            ${ICONS.chevron}
           </a>`;
         }).join('')}</div>`).join('')}
-      <p class="muted small">Notarzt und weitere ärztliche Qualifikationen sind nicht Teil des Spiels.</p>
+      <p class="muted small">Angaben ohne Gewähr, Umfang und Kosten unterscheiden sich je nach Anbieter. Notarzt und weitere ärztliche Qualifikationen sind nicht Teil des Spiels.</p>
     </div>`, 'page');
 }
 
@@ -313,16 +313,24 @@ function qualificationDetail(id) {
   const q = QUALIFICATION_GROUPS.flatMap((g) => g.items).find((x) => x.id === id);
   if (!q) return (location.hash = '#/qualifikationen');
   const role = roleById(q.role);
+  const row = (label, value) => (value ? `<div class="fact"><span class="muted small">${label}</span><span>${esc(value)}</span></div>` : '');
   view(`${topbar(q.name, { back: '#/qualifikationen' })}
     <div class="content narrow">
-      <div class="card"><h3>Ausbildung</h3><p>${esc(q.training)}</p></div>
-      <div class="card"><h3>Aufgaben</h3><ul>${q.tasks.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>
-      <div class="card"><h3>Einsatzbereich</h3><p>${esc(q.where)}</p></div>
-      <div class="card"><h3>Im Spiel: ${esc(role.name)}</h3>
+      ${q.aka ? `<p class="muted">Auch: ${esc(q.aka)}</p>` : ''}
+      <div class="card facts">
+        ${row('Umfang', q.duration)}
+        ${row('Voraussetzungen', q.requirements)}
+        ${row('Für wen', q.target)}
+        ${row('Anbieter (Beispiele)', q.providers)}
+      </div>
+      ${q.note ? `<div class="card highlight small">${ICONS.info}<div>${esc(q.note)}</div></div>` : ''}
+      <div class="card"><h3>Inhalte</h3><ul>${q.contents.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>
+      <div class="card"><h3>Wofür</h3><p>${esc(q.use)}</p></div>
+      ${role ? `<div class="card"><h3>Im Spiel: ${esc(role.name)}</h3>
         <p class="small">${esc(role.summary)}</p>
         <p class="small">${isRoleUnlocked(role) ? 'Freigeschaltet.' : `Wird ab Level ${role.unlockLevel} freigeschaltet.`}</p>
         <details><summary>Ausrüstung</summary>${kitList(role)}</details>
-      </div>
+      </div>` : ''}
     </div>`, 'page');
 }
 

@@ -1,6 +1,6 @@
 {
   "name": "rescue-comes-first",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Rescue Comes First (RCF) – Rettungsdienst-Lernspiel als Web-App und Android-App",
   "scripts": {
